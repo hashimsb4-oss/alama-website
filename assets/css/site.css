@@ -499,7 +499,7 @@ a.card:hover{transform:translateY(-4px)}
 @media (min-width:761px){
   .hero-photo{padding:0 0 clamp(40px,4vw,70px)}
   .hero-photo .wrap{max-width:none;padding:0}
-  .hero-frame{position:relative;display:flex;align-items:center;justify-content:flex-start;min-height:min(calc(84.2vw * 1269 / 2500),calc(100vh - 76px))}
+  .hero-frame{position:relative;display:flex;align-items:center;justify-content:flex-start;min-height:min(calc(84.2vw * 1249 / 2500),calc(100vh - 76px))}
   .hero-frame picture{position:absolute;left:0;top:0;width:84.2vw;max-width:none}
   .hero-img{display:block;width:100%;height:auto}
   .hero-copy{position:relative;z-index:1;width:min(470px,32vw);margin-inline-start:max(24px,3vw);padding:20px 0}
