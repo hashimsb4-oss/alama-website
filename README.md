@@ -4,7 +4,7 @@
 - لا يحتاج إلى قاعدة بيانات ولا خادم خاص.
 - يُرفع كما هو على أي استضافة: Netlify أو Cloudflare Pages أو GitHub Pages أو أي استضافة عادية.
 
-- **النسخة المنشورة حالياً للمعاينة:** https://claude.ai/artifact/Y5MrpriFf6g5cLkCDdnRix
+- **الموقع اللايف:** https://hashimsb4-oss.github.io/alama-website/
 - **المطلوب لتشغيله محلياً:** Python 3 فقط، بدون أي مكتبات إضافية.
 
 ---
