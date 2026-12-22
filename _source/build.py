@@ -35,6 +35,20 @@ ICONS = {
     "check": '<path class="v" d="M9 25 L20 36 L39 12"/>',
     "alert": '<path d="M24 10v18M24 35v2"/>',
 }
+# أيقونات المحاور الثمانية
+SICON = {
+    "strategy": '<circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="6"/>',
+    "sales": '<path d="M9 12h30v20H23l-8 7v-7H9z"/><path d="M17 22h14"/>',
+    "operations": '<path d="M18 12h-6v28h24V12h-6"/><path d="M18 8h12v8H18z"/><path d="M19 25h10M19 32h10"/>',
+    "finance": '<ellipse cx="24" cy="14" rx="13" ry="5"/><path d="M11 14v10c0 3 6 5 13 5s13-2 13-5V14M11 24v10c0 3 6 5 13 5s13-2 13-5V24"/>',
+    "technology": '<path d="M8 11h32v21H8z"/><path d="M24 32v7M16 39h16"/>',
+    "identity": '<path d="M24 7l11 16-6 13H19l-6-13z"/><path d="M24 7v14"/><circle cx="24" cy="24" r="3"/><path d="M18 41h12"/>',
+    "marketing": '<path d="M9 19v10h7l15 8V11l-15 8z"/><path d="M37 19c2.500 3 2.500 7 0 10"/>',
+    "legal": '<path d="M24 9v30M15 39h18M10 15h28"/><path d="M10 15L5 27h10zM38 15l-5 12h10z"/>',
+}
+TICK = '<svg class="tick" viewBox="0 0 32 26" aria-hidden="true"><path d="M3 13 L12 22 L29 3"/></svg>'
+def sicon(slug): return f'<svg class="sico" viewBox="0 0 48 48" aria-hidden="true">{SICON[slug]}</svg>'
+
 def icon(name, cls=""):
     return f'<svg class="ico {cls}" viewBox="0 0 48 48" aria-hidden="true">{ICONS[name]}</svg>'
 
@@ -108,11 +122,14 @@ INTRO = '''<div class="intro" aria-hidden="true">
   <button class="intro-skip" type="button">تخطّي</button>
 </div>'''
 
+wa_float = f'''<a class="wa-float" href="https://wa.me/{SITE["wa"]}" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 12h30v20H23l-8 7v-7H9z"/><path d="M17 22h14"/></svg>واتساب</a>'''
+
 def page(path, title, desc, body, active="", intro=False, extra_head="", scripts=""):
     depth = path.count("/")
     root = "../" * depth
     url = SITE["url"]
-    canon = f'<link rel="canonical" href="{url}/{path}">' if url else ""
+    loc = "" if path == "index.html" else path
+    canon = f'<link rel="canonical" href="{url}/{loc}"><meta property="og:url" content="{url}/{loc}">' if url else ""
     og_img = (url + "/" if url else root) + "assets/img/IMG-OG-01.jpg"
     doc = f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -128,6 +145,7 @@ def page(path, title, desc, body, active="", intro=False, extra_head="", scripts
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:image" content="{og_img}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="{root}assets/brand/favicon.svg?v={VER}" type="image/svg+xml">
@@ -139,6 +157,8 @@ def page(path, title, desc, body, active="", intro=False, extra_head="", scripts
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{root}assets/css/site.css?v={VER}">
+<noscript><style>.intro{{display:none}}.reveal{{opacity:1;transform:none}}.ck{{background-size:100% 100%}}</style></noscript>
+{"<script>try{if(sessionStorage.getItem('alamaIntro'))document.documentElement.classList.add('no-intro')}catch(e){}</script>" if intro else ""}
 {org_schema(root)}
 {extra_head}
 </head>
@@ -149,6 +169,7 @@ def page(path, title, desc, body, active="", intro=False, extra_head="", scripts
 {body.replace("{R}", root)}
 </main>
 {footer(root)}
+{wa_float if active != "contact.html" else ""}
 <script src="{root}assets/js/site.js?v={VER}"></script>
 {scripts}
 </body>
@@ -181,35 +202,62 @@ def cta_final(title=None, lead="قيّم مشروعك خلال دقيقتين، 
   </div>
 </section>'''
 
-def eyebrow(n, label): return f'<span class="eyebrow"><span class="n">{n}</span>{label}</span>'
+def eyebrow(n, label): return f'<span class="eyebrow">{TICK}{label}</span>'
+
+def case_panel(c):
+    """لوحة العميل: شعاره على مربع أبيض، أو اسمه إذا لم يتوفر الشعار"""
+    lg = c.get("logo")
+    inner = f'<img src="{{R}}assets/clients/{lg}.webp" alt="{esc(c["client"])}" loading="lazy">' if lg else f'<b>{c["client"].split(" · ")[0]}</b>'
+    return f'<div class="case-panel"><span class="case-logo">{inner}</span></div>'
 
 def case_card(c):
-    res = f'<b>{c["b"]}</b>' if c["b"] else ""
+    res = f'<b>{c["b"]}</b>' if c["b"] else TICK
     return f'''<article class="case reveal">
-  {ph(c["code"], c["img"], "r43", alt=c["title"], root="{R}", src=c["src"], size="1200×900")}
+  {case_panel(c)}
   <div class="body">
-    <span class="sector">{c["sector"]}</span>
+    <span class="sector">{c["sector"]} · {c["client"].split(" · ")[0]}</span>
     <h3>{c["title"]}</h3>
-    <span class="client">{c["client"]}</span>
     <p>{c["text"]}</p>
     <div class="result">{res}<span>{c["r"]}</span></div>
   </div>
 </article>'''
 
 def stages_html():
+    """درج النمو: أربع مراحل، كل مرحلة أعلى من التي قبلها"""
     out = []
     for i, (name, txt, links) in enumerate(STAGES):
         ls = "".join(f'<a href="{{R}}services/{l}.html">{SVC[l]["name"]}</a>' for l in links)
-        out.append(f'<div class="stage reveal"><span class="n lat">0{i+1}</span><h3>{name}</h3><p>{txt}</p><div class="links">{ls}</div></div>')
-    return '<div class="stages">' + "".join(out) + '</div>'
+        out.append(f'<div class="stair" style="--i:{i+1}"><div class="stage"><h3>{name}</h3><p>{txt}</p><div class="links">{ls}</div></div></div>')
+    return '<div class="stairs">' + "".join(out) + '</div>'
 
-def hub_html():
-    """مخطط المحاور حول مركز واحد (أسلوب المنشور الثاني)"""
-    pills = "".join(f'<a class="pill" href="{{R}}services/{s["slug"]}.html"><span class="lat">{s["n"]}</span>{s["name"]}</a>' for s in SERVICES)
-    return f'''<div class="hub reveal">
-  <div class="hub-core"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 25 L20 36 L39 12"/></svg></div>
-  <div class="hub-pills">{pills}</div>
-</div>'''
+def svc_cards():
+    """بطاقات الخدمات: أيقونة خطية وعلامة صح (دليل الهوية)"""
+    return '<div class="svc-grid">' + "".join(
+        f'<a class="svc" href="{{R}}services/{x["slug"]}.html"><span class="svc-top">{sicon(x["slug"])}{TICK}</span><h3>{x["name"]}</h3><p>{x["short"]}</p></a>' for x in SERVICES) + '</div>'
+
+def axis_strip(cur):
+    """شريط المحاور الثمانية أعلى صفحة الخدمة، وهو للتنقّل أيضاً"""
+    out = []
+    for x in SERVICES:
+        on = ' aria-current="page"' if x["slug"] == cur else ""
+        out.append(f'<a href="{x["slug"]}.html"{on}>{sicon(x["slug"])}<span>{x["name"]}</span></a>')
+    return '<nav class="axis" aria-label="المحاور الثمانية">' + "".join(out) + '</nav>'
+
+def results_html():
+    """أقوى ثلاث نتائج: رقم كبير وسطر واحد"""
+    out = []
+    for c in [CASES[3], CASES[2], CASES[4]]:  # غير الأرقام الظاهرة في الشريط العلوي
+        out.append(f'<div class="res reveal"><b class="lat">{c["b"]}</b><div><span class="res-k">{c["client"].split(" · ")[0]} · {c["sector"]}</span><h3>{c["r"]}</h3><p>{c["text"]}</p></div></div>')
+    return '<div class="results">' + "".join(out) + '</div>'
+
+def sheet_html():
+    """ورقة التقييم: المحاور الثمانية ومربعات فارغة بانتظار صاحب المشروع"""
+    rows = "".join(f'<li><span>{x["name"]}</span><i></i><i></i><i></i><i></i><i></i></li>' for x in SERVICES)
+    return f'''<div class="sheet" aria-hidden="true"><div class="sheet-top"><b>ورقة تقييم مشروعك</b><svg viewBox="0 0 240 180"><path d="M128 12C255 2 270 134 135 156 6 172-36 68 54 24 96 6 156 8 192 20" fill="none" stroke="#9E61FF" stroke-width="6" stroke-linecap="round"/><text x="120" y="106" text-anchor="middle" font-family="Montserrat" font-weight="700" font-size="46" fill="#0E0E0E" direction="ltr" style="unicode-bidi:bidi-override">?/100</text></svg></div><ul>{rows}</ul></div>'''
+
+def program_card():
+    rows = [("30 يوماً", "من العمل مع كل مشروع"), ("مجاناً", "أو بكلفة رمزية"), ("كل شهر", "عدد محدود من المشاريع")]
+    return '<div class="prog">' + "".join(f'<div><b>{a}</b><span>{b}</span></div>' for a, b in rows) + '</div>'
 
 def why_html():
     return '<div class="why">' + "".join(
@@ -236,119 +284,79 @@ def faq_schema(items):
     return f'<script type="application/ld+json">{json.dumps(d, ensure_ascii=False)}</script>'
 
 def logos_html():
-    out = []
-    for code, ext, name in CLIENT_LOGOS:
-        src = f'{{R}}assets/clients/{code}.{ext}'
-        out.append(f'<div class="logo-slot"><img src="{src}" alt="{esc(name or "شعار عميل")}" loading="lazy"><span class="ph-code">{code}</span></div>')
-    return '<div class="logos">' + "".join(out) + '</div>'
+    return '<div class="logos">' + "".join(
+        f'<div class="logo-slot"><img src="{{R}}assets/clients/{code}.webp" alt="{esc(name)}" loading="lazy"></div>' for code, name in CLIENT_LOGOS) + '</div>'
 
 def stats_html():
     return '<div class="stats">' + "".join(f'<div class="stat"><b>{b}</b><span>{t}</span></div>' for b, t in STATS) + '</div>'
 
 # ======================= الرئيسية =======================
 def build_home():
-    feats = [c for c in CASES if c.get("feat")]
     body = f'''
-<section class="hero">
-  <div class="wrap">
+<section class="hero hero-photo"><div class="wrap"><div class="hero-frame">
+  <picture><source type="image/webp" media="(min-width:761px)" srcset="assets/img/IMG-HOME-TEAM-wide-1500.webp 1500w, assets/img/IMG-HOME-TEAM-wide.webp 2500w" sizes="85vw"><img class="hero-img" src="assets/img/IMG-HOME-TEAM.webp" alt="فريق علامة لتطوير الأعمال في مكتب الشركة ببغداد" width="900" height="592" fetchpriority="high"></picture>
+  <div class="hero-copy">
     <span class="kicker">شركة تطوير أعمال · بغداد، العراق</span>
-    <h1 class="display">مشروعك يستحق<br>{mk("علامة.")}</h1>
-    {MARK}
+    <h1 class="display">مشروعك يستحق {mk("علامة.")}</h1>
     <p class="lead">نؤشّر على ما يعيق نمو مشروعك، ونعالجه خطوة بخطوة. شريك تطوير واحد لمشروعك: من الاستراتيجية والمبيعات، إلى العمليات والهوية والتسويق والجانب القانوني.</p>
     <div class="actions"><a class="btn lg" href="{{R}}contact.html">تواصل معنا {ARR}</a><a class="btn lg ghost" href="{{R}}work.html">أبرز إنجازاتنا</a></div>
   </div>
-</section>
+</div></div></section>
 
-<section class="section tight" style="padding-top:0">
-  <div class="wrap strip">
-    {ph("IMG-HOME-01", "فريق علامة في زيارة ميدانية داخل متجر أو مطعم عميل: أحد أعضاء الفريق يدوّن ملاحظات وصاحب المشروع يشرح. لقطة طبيعية.", "r43", root="{R}", size="1600×1200")}
-    {ph("IMG-HOME-02", "اجتماع عمل للفريق حول طاولة عليها أوراق وملاحظات لاصقة ليمونية.", "r43", root="{R}", size="1200×900")}
-    {ph("IMG-HOME-03", "لقطة قريبة: يد تضع علامة صح على قائمة أو خطة مطبوعة.", "r43", root="{R}", size="1200×900")}
-  </div>
-</section>
+<section class="section tight grad"><div class="wrap">
+  {stats_html()}
+  <h2 class="logos-t">علامات ومؤسسات نعتز بثقتها</h2>
+  {logos_html()}
+</div></section>
 
-<section class="section">
-  <div class="wrap narrow center">
-    {head("01", "من نحن", f"شريك تطوير،<br>{mk('لا وكالة تسويق.')}")}
-    <p class="lead">علامة شريك يدخل مشروعك، ويؤشّر على مواضع الخسارة وفرص الربح، ثم يعالج ويطوّر كل ما يحتاجه: المبيعات، والعمليات، والمالية، والتقنية، والهوية، والتسويق، والجانب القانوني.</p>
-    <p class="muted" style="margin:22px auto 0;max-width:60ch">«علامة» كلمة مألوفة لكل عراقي: علامة الصح على الإجابة، والعلامة الكاملة في الامتحان، والعلامة التي يُعرف بها المتجر من بعيد. نؤشّر على ما يحتاجه مشروعك، ونضع عليه علامة الصح، ليكون له حضور يبقى.</p>
-    <div class="actions"><a class="btn ghost" href="{{R}}about.html">تعرّف علينا {ARR}</a></div>
-  </div>
-</section>
+<section class="section"><div class="wrap split about-split">
+  <div>{eyebrow("", "من نحن")}
+    <h2 class="h2">شريك تطوير،<br>{mk('لا وكالة تسويق.')}</h2>
+    <p class="lead">ندخل مشروعك، ونؤشّر على مواضع الخسارة وفرص الربح، ثم نعالج ونطوّر كل ما يحتاجه. التسويق محور واحد من ثمانية محاور نعمل عليها.</p>
+    <div class="actions"><a class="btn ghost" href="{{R}}about.html">تعرّف علينا {ARR}</a></div></div>
+  <div class="sticky"><span class="sticky-k"><i>!</i>ملاحظة</span><p>الجودة وحدها لا تكفي… إن لم يرَها أحد.</p></div>
+</div></section>
 
-<section class="section soft">
-  <div class="wrap">
-    {head("02", "نساعدك في كل مرحلة", f"الانطلاق، والنمو، والتوسّع،<br>{mk('والفرص الاستثمارية.')}", "أياً كانت مرحلة مشروعك، نبدأ من موقعه الحالي، وننتقل به إلى الخطوة التالية.")}
-    {stages_html()}
-  </div>
-</section>
+<section class="section soft"><div class="wrap">
+  <div class="row-head"><h2 class="h2">ثمانية محاور،<br>عند {mk('جهة واحدة.')}</h2><p class="lead">نقيّم مشروعك على المحاور الثمانية من 1 إلى 5، ونبدأ بالمحور الأضعف.</p></div>
+  {svc_cards()}
+</div></section>
 
-<section class="section">
-  <div class="wrap">
-    {head("03", "خدماتنا", f"كل محاور مشروعك،<br>عند {mk('جهة واحدة.')}", "نقيّم مشروعك على المحاور الثمانية من 1 إلى 5، ونبدأ بالمحور الأضعف.")}
-    {hub_html()}
-    <p class="caption">لسنا وكالة تسويق؛ التسويق محور واحد من ثمانية محاور نعمل عليها.</p>
-    <div class="actions center"><a class="btn ghost" href="{{R}}services.html">تفاصيل الخدمات {ARR}</a></div>
-  </div>
-</section>
+<section class="section dark"><div class="wrap">
+  <div class="row-head"><h2 class="h2">نتائج حقيقية،<br>{mk('دون مبالغة.')}</h2><a class="btn" href="{{R}}work.html">جميع الإنجازات {ARR}</a></div>
+  {results_html()}
+</div></section>
 
-<section class="section soft">
-  <div class="wrap">
-    {head("04", "لماذا علامة", f"ستة أسباب<br>{mk('تميّزنا.')}")}
-    {why_html()}
-  </div>
-</section>
+<section class="section"><div class="wrap">
+  {head("", "نساعدك في كل مرحلة", f"من الفكرة الأولى<br>{mk('إلى الاستثمار.')}", "أياً كانت مرحلة مشروعك، نبدأ من موقعه الحالي، وننتقل به إلى الخطوة التالية.")}
+  {stages_html()}
+</div></section>
 
-<section class="section dark">
-  <div class="wrap">
-    {head("05", "أبرز إنجازاتنا", f"نتائج حقيقية،<br>{mk('دون مبالغة.')}", "أعمال نفّذها فريق علامة في قطاعات متنوعة: التجارة الإلكترونية، والتطوير العقاري، والسيارات، والصناعة، والرعاية الصحية، والمنتجات الفاخرة.")}
-    {stats_html()}
-    <div class="grid g3" style="margin-top:60px">{"".join(case_card(c) for c in feats)}</div>
-    <div class="actions center"><a class="btn" href="{{R}}work.html">جميع الإنجازات {ARR}</a></div>
-  </div>
-</section>
+<section class="section soft"><div class="wrap">
+  <div class="row-head"><h2 class="h2">خمس خطوات،<br>تنتهي {mk('بعلامة.')}</h2><a class="btn ghost" href="{{R}}how-we-work.html">كيف نعمل {ARR}</a></div>
+  {road_html()}
+</div></section>
 
-<section class="section">
-  <div class="wrap">
-    {head("06", "كيف نعمل", f"خمس خطوات،<br>تنتهي {mk('بعلامة.')}", "من التشخيص حتى التجديد، كل خطوة مكتوبة ومقاسة.")}
-    {road_html()}
-    <div class="actions center"><a class="btn ghost" href="{{R}}how-we-work.html">التفاصيل الكاملة {ARR}</a></div>
-  </div>
-</section>
+<section class="section"><div class="wrap split" style="align-items:center">
+  <div>{eyebrow("", "قيّم مشروعك")}
+    <h2 class="h2">ما مدى جاهزية<br>مشروعك {mk('للنمو؟')}</h2>
+    <p class="lead">ثمانية أسئلة، ودقيقتان، ونتيجة فورية من 100% توضّح نقاط قوتك، والمحور الذي نبدأ منه.</p>
+    <div class="actions"><a class="btn lg" href="{{R}}contact.html">ابدأ التقييم {ARR}</a></div></div>
+  {sheet_html()}
+</div></section>
 
-<section class="section soft">
-  <div class="wrap split" style="align-items:center">
-    {ph("IMG-SUP-01", "صاحب مشروع صغير (كشك، أو بسطة، أو مشروع منزلي) يقف بفخر أمام مشروعه، ومعه عضو من فريق علامة.", "r45", root="{R}", size="1200×1500")}
-    <div>{eyebrow("07", "برنامج دعم الأعمال الناشئة والصغيرة")}
-      <h2 class="h2">لأن المشروع الصغير<br>{mk('بداية كل نجاح.')}</h2>
-      <p class="lead">تخصّص علامة كل شهر جزءاً من وقتها وخبرتها لدعم عدد محدود من الأعمال الناشئة والصغيرة، مجاناً أو بكلفة رمزية.</p>
-      <div class="actions"><a class="btn" href="{{R}}support-program.html">تعرّف على البرنامج {ARR}</a><a class="btn ghost" href="{{R}}contact.html?program=1">قدّم مشروعك</a></div>
-    </div>
-  </div>
-</section>
+<section class="section grad"><div class="wrap split" style="align-items:center">
+  <div>{eyebrow("", "برنامج دعم الأعمال الناشئة والصغيرة")}
+    <h2 class="h2">لأن المشروع الصغير<br>{mk('بداية كل نجاح.')}</h2>
+    <div class="actions"><a class="btn" href="{{R}}support-program.html">تعرّف على البرنامج {ARR}</a><a class="btn ghost" href="{{R}}contact.html?program=1">قدّم مشروعك</a></div></div>
+  {program_card()}
+</div></section>
 
-<section class="section">
-  <div class="wrap">
-    {head("08", "عملاؤنا وشركاؤنا", f"علامات ومؤسسات<br>{mk('نعتز بثقتها.')}")}
-    {logos_html()}
-  </div>
-</section>
-
-<section class="section soft">
-  <div class="wrap narrow center">
-    {head("09", "قيّم مشروعك", f"ما مدى جاهزية مشروعك<br>{mk('للنمو؟')}", "ثمانية أسئلة، ودقيقتان، ونتيجة فورية من 100% توضّح نقاط قوتك، والمحور الذي نبدأ منه.")}
-    <div class="grade-demo" aria-hidden="true"><svg viewBox="0 0 240 200"><path d="M128 18C255 8 270 140 135 162 6 178-36 74 54 30 96 12 156 14 192 26" fill="none" stroke="#9E61FF" stroke-width="5" stroke-linecap="round"/><text x="120" y="112" text-anchor="middle" font-family="Montserrat" font-weight="600" font-size="46" fill="#0E0E0E">?/100</text></svg></div>
-    <div class="actions center"><a class="btn lg" href="{{R}}contact.html">ابدأ التقييم {ARR}</a></div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap narrow">
-    {head("10", "الأسئلة الشائعة", f"أسئلة<br>{mk('تتكرر كثيراً.')}")}
-    {faq_html(FAQ[:4])}
-    <div class="actions center"><a class="btn ghost" href="{{R}}faq.html">جميع الأسئلة {ARR}</a></div>
-  </div>
-</section>
+<section class="section"><div class="wrap split">
+  <div><h2 class="h2">أسئلة<br>{mk('تتكرر كثيراً.')}</h2>
+    <div class="actions"><a class="btn ghost" href="{{R}}faq.html">جميع الأسئلة {ARR}</a></div></div>
+  {faq_html(FAQ[:4])}
+</div></section>
 {cta_final()}'''
     page("index.html", "علامة لتطوير الأعمال | شركة تطوير أعمال في بغداد والعراق",
          "علامة شركة تطوير أعمال في بغداد: نؤشّر على ما يعيق نمو مشروعك ونعالجه. الاستراتيجية، والمبيعات، والعمليات، والمالية، والحلول التقنية، والهوية البصرية، والتسويق، والخدمات القانونية.",
@@ -387,7 +395,7 @@ def build_about():
 </div></section>
 
 <section class="section tight" style="padding-top:0"><div class="wrap">
-  {ph("IMG-ABOUT-01", "صورة جماعية لفريق علامة في المكتب أو أثناء العمل، بأسلوب طبيعي وقريب بعيداً عن الوقفة الرسمية الجامدة.", "r21", root="{R}", size="2100×900")}
+  {ph("IMG-ABOUT-01", "فريق علامة لتطوير الأعمال في مكتب الشركة ببغداد", "r21", root="{R}", size="2100×900")}
 </div></section>
 
 <section class="section"><div class="wrap">
@@ -409,11 +417,6 @@ def build_about():
 <section class="section soft"><div class="wrap">
   {head("04", "فريق علامة", f"الكفاءات هي<br>{mk('أهم أصولنا.')}", "فريق من المختصين في المبيعات، والإعلان، والهوية، والمحتوى، وإدارة العمليات، والشؤون القانونية، يعملون فريقاً واحداً على مشروعك.")}
   <div class="team-grid">{members}</div>
-  <div class="strip" style="margin-top:70px">
-    {ph("IMG-ABOUT-02", "الفريق أثناء ورشة عمل أو جلسة عصف ذهني أمام لوح عليه ملاحظات لاصقة.", "r43", root="{R}", size="1600×1200")}
-    {ph("IMG-ABOUT-03", "عضو من الفريق يدرّب موظفي أحد العملاء داخل مكان العمل.", "r43", root="{R}", size="1200×900")}
-    {ph("IMG-ABOUT-04", "عضو من الفريق يصوّر منتجاً أو يراجع تصميماً مطبوعاً.", "r43", root="{R}", size="1200×900")}
-  </div>
 </div></section>
 {cta_final()}'''
     page("about.html", "من نحن | علامة لتطوير الأعمال — بغداد",
@@ -422,7 +425,6 @@ def build_about():
 
 # ======================= خدماتنا =======================
 def build_services():
-    cards = "".join(f'<a class="card reveal" href="{{R}}services/{s["slug"]}.html"><span class="flow-n lat">{s["n"]}</span><h3>{s["name"]}</h3><p>{s["short"]}</p><span class="more">التفاصيل {ARR}</span></a>' for s in SERVICES)
     body = f'''
 <section class="page-hero"><div class="wrap">
   <div class="crumbs"><a href="{{R}}index.html">الرئيسية</a> / خدماتنا</div>
@@ -431,16 +433,17 @@ def build_services():
   <p class="lead">جهة واحدة مسؤولة عن النتيجة، بدلاً من التنقّل بين مصمم ومبرمج ومعلن ومطبعة ومكتب قانوني.</p>
 </div></section>
 <section class="section tight" style="padding-top:0"><div class="wrap">
-  {hub_html()}
+  {svc_cards()}
+  <p class="caption">نقيّم كل مشروع على المحاور الثمانية من 1 إلى 5، ونبدأ بالمحور الأكثر تأثيراً في الربح.</p>
 </div></section>
 <section class="section soft"><div class="wrap">
-  {head("01", "نساعدك في", f"كل مرحلة {mk('من مشروعك.')}")}
+  {head("", "نساعدك في", f"كل مرحلة {mk('من مشروعك.')}")}
   {stages_html()}
 </div></section>
-<section class="section"><div class="wrap">
-  {head("02", "المحاور الثمانية", f"نقيّم أولاً،<br>ثم نبدأ {mk('بالأضعف.')}", "يُقيَّم كل مشروع على المحاور الثمانية من 1 إلى 5، ونبدأ بالمحور الأكثر تأثيراً في الربح.")}
-  <div class="grid g4">{cards}</div>
-  <a class="card dark-card reveal" href="{{R}}contact.html" style="margin-top:24px"><h3>لا تعرف من أين تبدأ؟</h3><p>قيّم مشروعك خلال دقيقتين، ونخبرك بالمحور الذي يحتاج إلى عمل أكثر.</p><span class="more">ابدأ التقييم {ARR}</span></a>
+<section class="section"><div class="wrap split" style="align-items:center">
+  <div><h2 class="h2">لا تعرف<br>{mk('من أين تبدأ؟')}</h2><p class="lead">قيّم مشروعك خلال دقيقتين، ونخبرك بالمحور الذي يحتاج إلى عمل أكثر.</p>
+    <div class="actions"><a class="btn lg" href="{{R}}contact.html">ابدأ التقييم {ARR}</a></div></div>
+  {sheet_html()}
 </div></section>
 {cta_final()}'''
     page("services.html", "خدمات تطوير الأعمال في العراق | علامة لتطوير الأعمال",
@@ -448,7 +451,6 @@ def build_services():
          body, active="services.html")
 
 def build_service(s):
-    code, imgdesc, src = s["img"]
     signs = "".join(f'<li><span class="alert-dot">!</span><span>{x}</span></li>' for x in s["signs"])
     dos = "".join(f'<li>{chk()}<span>{x}</span></li>' for x in s["do"])
     rel = "".join(f'<a class="card reveal" href="{SVC[r]["slug"]}.html"><span class="flow-n lat">{SVC[r]["n"]}</span><h3>{SVC[r]["name"]}</h3><p>{SVC[r]["short"]}</p><span class="more">التفاصيل {ARR}</span></a>' for r in s["related"])
@@ -482,7 +484,7 @@ def build_service(s):
   <p class="lead">{s["intro"]}</p>
   <div class="actions center"><a class="btn" href="{{R}}contact.html">تواصل معنا {ARR}</a></div>
 </div></section>
-<section class="section tight" style="padding-top:0"><div class="wrap">{ph(code, imgdesc, "r21", root="{R}", src=src, size="2100×900")}</div></section>
+<div class="wrap">{axis_strip(s["slug"])}</div>
 <section class="section"><div class="wrap split">
   <div>{eyebrow("01", "مؤشرات تستحق الانتباه")}<h2 class="h2">يحتاج مشروعك<br>إلى هذا المحور {mk('إذا:')}</h2></div>
   <ul class="bullets warn">{signs}</ul>
@@ -494,7 +496,7 @@ def build_service(s):
 {proof}
 {inhouse}
 <section class="section"><div class="wrap split">
-  <div>{eyebrow("03", "أسئلة عن " + s["name"])}<h2 class="h2">أسئلة حول<br>{mk(s["name"])}</h2></div>
+  <div>{eyebrow("03", "أسئلة عن " + s["name"])}<h2 class="h2">أسئلة<br>{mk("شائعة.")}</h2></div>
   {faq_html(s["faq"])}
 </div></section>
 <section class="section soft tight"><div class="wrap">
@@ -528,11 +530,7 @@ def build_how():
 </div></section>
 <section class="section tight" style="padding-top:0"><div class="wrap">{road_html()}</div></section>
 <section class="section soft"><div class="wrap narrow">{"".join(blocks)}</div></section>
-<section class="section"><div class="wrap grid g2" style="align-items:center">
-  {ph("IMG-HOW-01", "زيارة تشخيص: عضو من الفريق مع صاحب المشروع داخل مكان العمل، يراجعان الأرقام أو السجلات.", "r43", root="{R}", size="1600×1200")}
-  {ph("IMG-HOW-02", "اجتماع قياس النتائج: شاشة أو ورقة عليها رسم بياني بسيط، والفريق مع العميل.", "r43", root="{R}", size="1600×1200")}
-</div></section>
-<section class="section soft"><div class="wrap split">
+<section class="section"><div class="wrap split">
   <div>{eyebrow("✓", "مبادئ ثابتة")}<h2 class="h2">في كل تعاون<br>{mk('معك.')}</h2></div>
   <ul class="bullets">{pr}</ul>
 </div></section>
@@ -557,7 +555,7 @@ def build_support():
   <h1 class="display">برنامج دعم الأعمال<br>الناشئة {mk("والصغيرة.")}</h1>
 </div></section>
 <section class="section tight" style="padding-top:0"><div class="wrap split" style="align-items:center">
-  {ph("IMG-SUP-02", "صاحب مشروع صغير أو حرفي يعمل بيده (خبز، أو خياطة، أو صناعة يدوية) بإضاءة دافئة وطبيعية.", "r45", root="{R}", size="1200×1500")}
+  {program_card()}
   <div class="prose">
     <p class="lead" style="margin-top:0">نؤمن بأن المشروع الصغير هو الخطوة الأولى نحو اقتصاد قوي؛ فخلف كل كشك ومتجر ومشروع منزلي عائلة، وفرصة عمل، وطموح يستحق أن يكبر.</p>
     <p>لذلك تخصّص علامة كل شهر جزءاً من وقتها وخبرتها لدعم عدد محدود من الأعمال الناشئة والصغيرة، مجاناً أو بكلفة رمزية. نعمل مع كل مشروع لمدة 30 يوماً على المحاور التي يحتاجها فعلاً، ونوثّق رحلته كما هي، دون مبالغة.</p>
@@ -600,7 +598,7 @@ def build_work():
   <div class="grid g3">{"".join(case_card(c) for c in CASES)}</div>
 </div></section>
 <section class="section soft"><div class="wrap">
-  {head("✓", "عملاؤنا وشركاؤنا", f"علامات ومؤسسات<br>{mk('عملنا معها.')}")}
+  {head("", "عملاؤنا وشركاؤنا", f"علامات ومؤسسات<br>{mk('عملنا معها.')}")}
   {logos_html()}
 </div></section>
 {cta_final(f"هل يكون مشروعك<br>{mk('الإنجاز القادم؟')}")}'''
@@ -655,15 +653,15 @@ def write_images_list():
     rows = ["# قائمة صور موقع علامة", "",
             "ضع كل صورة داخل المجلد `assets/img/` باسم الكود نفسه وبصيغة **.jpg** (مثال: `IMG-HOME-01.jpg`).",
             "تظهر الصورة تلقائياً في مكانها. وإذا لم تكن موجودة، يظهر في الموقع إطار منقّط فيه الكود والوصف.",
-            "شعارات العملاء توضع في `assets/clients/` باسم `LOGO-CLIENT-XX.png` (خلفية بيضاء أو شفافة).", "",
+            "شعارات العملاء توضع في `assets/clients/` باسم `LOGO-CLIENT-XX.webp` (خلفية بيضاء أو شفافة).", "",
             "| الكود | الوصف | النسبة | الحجم المقترح | ملاحظة / مصدر |", "|---|---|---|---|---|"]
     ratio = {"r169": "16:9", "r32": "3:2", "r43": "4:3", "r45": "4:5", "r11": "1:1", "r21": "21:9"}
     for i in IMAGES:
         rows.append(f'| `{i["code"]}` | {i["desc"]} | {ratio.get(i["ratio"], i["ratio"])} | {i["size"] or "1800×1200"} | {i["src"]} |')
-    rows.append('| `IMG-OG-01` | صورة المشاركة على واتساب وفيسبوك: شعار علامة على خلفية بيضاء مع جملة «مشروعك يستحق علامة». | 1.91:1 | 1200×630 | تظهر عند مشاركة رابط الموقع |')
+    rows.append('| `IMG-OG-01` | صورة المشاركة على واتساب وفيسبوك: صورة الفريق مع الشعار وجملة «مشروعك يستحق علامة». | 1.91:1 | 1200×630 | تظهر عند مشاركة رابط الموقع |')
     rows += ["", "## شعارات العملاء", "", "| الكود | الحالة |", "|---|---|"]
-    for code, ext, name in CLIENT_LOGOS:
-        rows.append(f'| `{code}.{ext}` | {"موجود: " + name if name else "بانتظار الشعار"} |')
+    for code, name in CLIENT_LOGOS:
+        rows.append(f'| `{code}.webp` | {"موجود: " + name if name else "بانتظار الشعار"} |')
     with open(os.path.join(OUT, "IMAGES.md"), "w", encoding="utf-8") as f: f.write("\n".join(rows) + "\n")
 
 def write_seo_files():
@@ -672,7 +670,7 @@ def write_seo_files():
     robots = "User-agent: *\nAllow: /\n" + (f"Sitemap: {url}/sitemap.xml\n" if url else "")
     with open(os.path.join(OUT, "robots.txt"), "w") as f: f.write(robots)
     if url:
-        xs = "".join(f"<url><loc>{url}/{p}</loc></url>" for p in pages)
+        xs = "".join(f"<url><loc>{url}/{'' if p == 'index.html' else p}</loc></url>" for p in pages)
         with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
             f.write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{xs}</urlset>')
 

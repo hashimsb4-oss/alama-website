@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://hashimsb4-oss.github.io/alama-website/sitemap.xml

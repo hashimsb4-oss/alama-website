@@ -59,7 +59,8 @@
 
   var S = { mode: null, i: 0, answers: [], result: null };
 
-  function render(html) { app.innerHTML = '<div class="fade-in">' + html + "</div>"; window.scrollTo({ top: app.getBoundingClientRect().top + scrollY - 110, behavior: "smooth" }); }
+  var first = true; // لا ننزل بالصفحة عند فتحها، فقط بعد أن يبدأ الزائر
+  function render(html) { app.innerHTML = '<div class="fade-in">' + html + "</div>"; if (first) { first = false; return; } window.scrollTo({ top: app.getBoundingClientRect().top + scrollY - 110, behavior: "smooth" }); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   /* ---------- 1. اختيار المسار ---------- */
@@ -84,6 +85,7 @@
   function qs() { return S.mode === "founding" ? FOUNDING : EXISTING; }
 
   /* ---------- 2. الأسئلة ---------- */
+  var timer; // نقرتان سريعتان كانتا تتجاوزان سؤالاً وتظهر النتيجة NaN
   function question() {
     var list = qs(), q = list[S.i], n = list.length;
     var opts = q.o.map(function (t, k) {
@@ -100,11 +102,12 @@
         app.querySelectorAll(".opt").forEach(function (x) { x.classList.remove("sel"); });
         b.classList.add("sel");
         S.answers[S.i] = +b.dataset.k;
-        setTimeout(function () { if (S.i < n - 1) { S.i++; question(); } else result(); }, 420);
+        clearTimeout(timer);
+        timer = setTimeout(function () { if (S.i < n - 1) { S.i++; question(); } else result(); }, 420);
       });
     });
-    app.querySelector("[data-back]").addEventListener("click", function () { if (S.i) { S.i--; question(); } else start(); });
-    app.querySelector("[data-skip]").addEventListener("click", function () { S.mode = "direct"; S.answers = []; form(); });
+    app.querySelector("[data-back]").addEventListener("click", function () { clearTimeout(timer); if (S.i) { S.i--; question(); } else start(); });
+    app.querySelector("[data-skip]").addEventListener("click", function () { clearTimeout(timer); S.mode = "direct"; S.answers = []; form(); });
   }
   function pad(x) { return (x < 10 ? "0" : "") + x; }
 

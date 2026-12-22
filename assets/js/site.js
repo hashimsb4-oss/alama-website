@@ -6,19 +6,12 @@
   /* ---------- الافتتاحية: الشريط الليموني ثم علامة الصح ---------- */
   var intro = document.querySelector(".intro");
   if (intro) {
-    var seen = false;
-    try { seen = sessionStorage.getItem("alamaIntro") === "1"; } catch (e) {}
-    if (reduce) { intro.remove(); }
+    // مرة واحدة في كل زيارة، ولا تمنع التصفح
+    if (reduce || document.documentElement.classList.contains("no-intro")) { intro.remove(); }
     else {
-      if (seen) intro.classList.add("quick");
-      document.documentElement.style.overflow = "hidden";
-      var close = function () {
-        intro.classList.add("done");
-        document.documentElement.style.overflow = "";
-        try { sessionStorage.setItem("alamaIntro", "1"); } catch (e) {}
-        setTimeout(function () { intro.remove(); }, 700);
-      };
-      setTimeout(close, seen ? 1250 : 2700);
+      try { sessionStorage.setItem("alamaIntro", "1"); } catch (e) {}
+      var close = function () { intro.classList.add("done"); setTimeout(function () { intro.remove(); }, 400); };
+      setTimeout(close, 1050);
       intro.addEventListener("click", close);
     }
   }
@@ -47,7 +40,7 @@
     entries.forEach(function (en) {
       if (en.isIntersecting) { en.target.classList.add("on", "in"); io.unobserve(en.target); }
     });
-  }, { rootMargin: "0px 0px -22% 0px" });
+  }, { rootMargin: "0px 0px -8% 0px" });
   document.querySelectorAll(".ck, .reveal").forEach(function (el) { io.observe(el); });
 
   /* ---------- التأشير الليموني: يمتد مع التصفح ---------- */
@@ -82,6 +75,10 @@
       c.hidden = !(f === "all" || (c.dataset.tags || "").indexOf(f) > -1);
     });
   });
+
+  /* شريط المحاور على الموبايل: يبدأ من المحور الحالي */
+  var cur = document.querySelector(".axis [aria-current]");
+  if (cur) { var ax = cur.parentElement; ax.scrollLeft += cur.getBoundingClientRect().left + cur.offsetWidth / 2 - ax.getBoundingClientRect().left - ax.clientWidth / 2; }
 
   /* سنة الفوتر */
   var y = document.querySelector("[data-year]"); if (y) y.textContent = new Date().getFullYear();

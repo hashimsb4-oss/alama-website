@@ -154,3 +154,8 @@
   .thanks .display{font-size:38px!important}
   .thanks .actions{display:grid;grid-template-columns:1fr;gap:12px}
 }
+
+/* لا تخرج النتيجة أو النموذج عن عرض الشاشة */
+.result>*,.form-grid>*,.either-row>*,.field>*{min-width:0;max-width:100%}
+.field input,.field select,.field textarea{width:100%}
+@media (max-width:860px){.result{grid-template-columns:minmax(0,1fr)}.bars li{grid-template-columns:minmax(0,120px) minmax(0,1fr) 48px;gap:10px;padding:8px 10px}}
